@@ -354,7 +354,7 @@
    * Shell
    * ===================================================================== */
   const SCREENS = [
-    ['bulk', '⇶', 'Bulk Post'], ['calendar', '▦', 'Calendar'], ['queue', '▤', 'Queue'], ['accounts', '◉', 'Accounts'],
+    ['bulk', '⇶', 'Bulk Post'], ['songs', '♪', 'My Songs'], ['calendar', '▦', 'Calendar'], ['queue', '▤', 'Queue'], ['accounts', '◉', 'Accounts'],
     ['hashtags', '#', 'Hashtag sets'], ['history', '↻', 'History'], ['settings', '⚙', 'Settings'],
   ];
   const app = {
@@ -441,6 +441,7 @@
     if (qs.get('demo') === '1' && !ls.get('demo', false)) await app.setDemo(true, true);
 
     await store.load().catch((e) => ui.toast('Could not open local storage: ' + u.esc(e.message), 'error'));
+    if (DP.music) DP.music.load();
     // posts interrupted mid-publish: put their running targets back in the queue
     store.all().forEach((p) => { let ch = false; Object.values(p.results || {}).forEach((r) => { if (r.status === 'running') { r.status = 'waiting'; r.at = Date.now(); ch = true; } }); if (ch) { p.status = engine.summarize(p, Date.now()); store.save(p); } });
     db.persist().then((ok) => ls.set('persisted', !!ok));

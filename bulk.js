@@ -71,8 +71,8 @@
         <span class="alt">Full steps are in the README. Want to look around first? <a data-b="demo">Try demo mode</a> (sample Pages, nothing is posted).</span></div></div>`;
     }
     if (st === 'signed-out' || st === 'error') {
-      return `<div class="x-card setup" style="grid-template-columns:1fr auto;align-items:center"><div><h3>${ui.fb('lg')} Connect your Facebook account</h3><p class="x-muted" style="margin-top:4px">${meta.S.error ? u.esc(meta.S.error) : 'Sign in with Facebook to load your Pages and the Instagram accounts linked to them.'}</p></div>
-        <div class="side"><button class="x-btn x-btn--fbb" data-b="login" style="min-height:42px;padding:0 20px">${ui.fb()} Continue with Facebook</button></div></div>`;
+      return `<div class="x-card setup" style="grid-template-columns:1fr auto;align-items:center"><div><h3>${ui.fb('lg')} Connect your Facebook account</h3><p class="x-muted" style="margin-top:4px">${meta.S.error ? u.esc(meta.S.error) : (meta.S.profiles[0] ? 'One click to reconnect. Your Pages and settings are still here.' : 'Sign in with Facebook to load your Pages and the Instagram accounts linked to them. You stay signed in after closing the tab.')}</p></div>
+        <div class="side"><button class="x-btn x-btn--fbb" data-b="login" style="min-height:42px;padding:0 20px">${ui.fb()} ${meta.S.profiles[0] ? 'Continue as ' + u.esc(String(meta.S.profiles[0].name || '').split(' ')[0]) : 'Continue with Facebook'}</button></div></div>`;
     }
     if ((st === 'connected') && !meta.S.pages.length) {
       return `<div class="x-card setup" style="grid-template-columns:1fr auto;align-items:center"><div><h3>No Pages found</h3><p class="x-muted" style="margin-top:4px">Your Facebook account has no Pages this app can post to. Reconnect and tick every Page (and its Instagram account) in the Facebook window.</p></div><div class="side"><button class="x-btn" data-b="relogin">Reconnect</button></div></div>`;

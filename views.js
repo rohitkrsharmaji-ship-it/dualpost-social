@@ -593,7 +593,7 @@
         if (a === 'cleanup') { const all = ls.get('pendingPublic', []).map((p) => p.path); if (all.length) await meta.deletePublic(all); ui.toast(`Removed ${u.plural(all.length, 'temporary file')}.`, 'ok'); return; }
         if (a === 'export') { const { aiKey, ...settings } = DP.settings(); u.download('dualpost-social-backup.json', JSON.stringify({ app: 'dualpost-social-web', version: window.DPS_CONFIG.VERSION, exportedAt: new Date().toISOString(), settings, groups: data.groups(), favs: Array.from(data.favs()), targetSets: data.targetSets(), hashtagSets: data.hashtagSets() }, null, 2), 'application/json'); return; }
         if (a === 'import') { $('#st-import', el).click(); return; }
-        if (a === 'wipe') { if (await ui.confirm('Delete all local data?', 'Removes drafts, queue, history, groups and settings from this browser. Facebook posts already scheduled on Meta still publish.', 'Delete everything', true)) { await DP.db.clear('posts'); await DP.db.clear('files'); ls.keys().forEach((k) => ls.del(k)); location.reload(); } return; }
+        if (a === 'wipe') { if (await ui.confirm('Delete all local data?', 'Removes drafts, queue, history, groups and settings from this browser. Your My Songs library is kept (remove songs in My Songs). Facebook posts already scheduled on Meta still publish.', 'Delete everything', true)) { await DP.db.clear('posts'); await DP.db.clear('files'); ls.keys().filter((k) => k !== 'songs').forEach((k) => ls.del(k)); location.reload(); } return; }
       } catch (err) { ui.toast(u.esc(err.message), 'error'); } finally { if (a === 'aitest') { b.disabled = false; b.textContent = 'Test AI'; } }
     });
   }

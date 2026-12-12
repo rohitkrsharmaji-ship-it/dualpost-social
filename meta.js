@@ -20,9 +20,13 @@
     status: 'unknown',        // unknown | no-app | signed-out | connected | demo | error
     error: null,
   };
-  function loadTokens() { try { const j = JSON.parse(sessionStorage.getItem('dps.tokens') || '{}'); return j.t || {}; } catch (_) { return {}; } }
-  function keepTokens() { try { sessionStorage.setItem('dps.tokens', JSON.stringify({ t: S.tokens, e: S.tokenExp })); } catch (_) {} }
-  try { S.tokenExp = JSON.parse(sessionStorage.getItem('dps.tokens') || '{}').e || {}; } catch (_) {}
+  /* Sign-in is remembered in this browser (localStorage) until Facebook's token expires, so closing the tab
+   * or the browser does not log you out. With the optional "fb-exchange" server function the token lasts ~60 days. */
+  function readTok() { try { return JSON.parse(localStorage.getItem('dps.tokens') || sessionStorage.getItem('dps.tokens') || '{}'); } catch (_) { return {}; } }
+  function loadTokens() { return readTok().t || {}; }
+  function keepTokens() { try { localStorage.setItem('dps.tokens', JSON.stringify({ t: S.tokens, e: S.tokenExp, a: S.auth })); } catch (_) {} }
+  try { S.tokenExp = readTok().e || {}; } catch (_) {}
+  function savedAuth() { const a = readTok().a; return a && a.token && a.expiresAt > Date.now() + 5 * 60000 ? a : null; }
   const listeners = new Set();
   const emit = () => listeners.forEach((f) => { try { f(S); } catch (e) { console.error(e); } });
 
@@ -72,7 +76,7 @@
     const j = res.data;
     if (!res.ok || (j && j.error)) {
       const e = (j && j.error) || {};
-      if (e.code === 190) { S.status = 'signed-out'; S.error = 'Your Facebook session expired. Click Connect to sign in again.'; emit(); }
+      if (e.code === 190) { if (S.auth && token === S.auth.token) { S.auth = null; keepTokens(); } S.status = 'signed-out'; S.error = 'Your Facebook session expired. Click Connect to sign in again.'; emit(); }
       throw new GraphError(e.error_user_msg || e.message || `Facebook returned ${res.status}`, e.code || res.status, e.error_subcode, res.status);
     }
     return j;
@@ -113,23 +117,48 @@
   async function init() {
     if (isDemo()) { DP.demo.install(S); S.status = 'demo'; emit(); return; }
     if (!appId()) { S.status = 'no-app'; emit(); return; }
+    const saved = savedAuth();
+    if (saved) {
+      // Remembered sign-in: show as connected straight away, then refresh Pages in the background.
+      S.auth = saved; S.status = 'connected'; S.error = null; emit();
+      syncAccounts().catch((e) => { if (S.status === 'connected') { S.error = e.message; emit(); } });
+      loadSdk().catch(() => {});
+      return;
+    }
     try {
       await loadSdk();
-      const r = await status(true);
-      if (r.status === 'connected') { setAuth(r.authResponse); S.status = 'connected'; await syncAccounts(); }
-      else S.status = 'signed-out';
+      const r = await withTimeout(status(true), 8000, { status: 'unknown' });
+      if (r.status === 'connected') { setAuth(r.authResponse); S.status = 'connected'; await upgradeToken(); await syncAccounts(); }
+      else { S.status = 'signed-out'; if (S.profiles.length) S.error = null; }
     } catch (e) { S.status = 'error'; S.error = e.message; }
     emit();
+  }
+  const withTimeout = (p, ms, fallback) => Promise.race([p, new Promise((r) => setTimeout(() => r(fallback), ms))]);
+
+  /** Optional: swap the short (1-2 h) token for a ~60-day one through the Supabase function "fb-exchange"
+   *  (it holds the App Secret on the server; never in the browser). Silently skipped if not deployed. */
+  async function upgradeToken() {
+    if (isDemo() || !S.auth || S.auth.long) return;
+    try {
+      const sb = SB();
+      const res = await withTimeout(xhr('POST', `${sb.url}/functions/v1/fb-exchange`, { headers: { apikey: sb.key, Authorization: 'Bearer ' + sb.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ token: S.auth.token }) }), 10000, null);
+      const j = res && res.ok && res.data;
+      if (j && j.access_token) { S.auth.token = j.access_token; S.auth.expiresAt = Date.now() + (+j.expires_in || 60 * 86400) * 1000; S.auth.long = true; }
+    } catch (_) {}
   }
   /** Interactive login (must run from a click). */
   async function login({ rerequest = false } = {}) {
     if (isDemo()) return true;
-    await loadSdk();
     const opts = configId() ? { config_id: configId() } : { scope: C.SCOPES.join(','), return_scopes: true };
     if (rerequest && !configId()) opts.auth_type = 'rerequest';
-    const r = await new Promise((res) => window.FB.login(res, opts));
-    if (!r || r.status !== 'connected') { S.status = 'signed-out'; emit(); return false; }
-    setAuth(r.authResponse); S.status = 'connected'; S.error = null;
+    // FB.login must run in the same tick as the click, or browsers block the popup. Only wait for the SDK if it is not loaded yet.
+    const call = () => new Promise((res) => window.FB.login(res, opts));
+    let r;
+    if (window.FB && window.FB.login && S.sdk) r = await call();
+    else { await loadSdk(); r = await call(); }
+    if (!r || r.status !== 'connected') { S.status = 'signed-out'; S.error = 'Facebook login was closed or blocked. If no window opened, allow pop-ups for this site and click Continue with Facebook again.'; emit(); return false; }
+    setAuth(r.authResponse); S.status = 'connected'; S.error = null; emit();
+    await upgradeToken();
     await syncAccounts();
     emit();
     return true;
@@ -139,7 +168,7 @@
     if (isDemo()) return;
     await loadSdk();
     await new Promise((res) => { let done = false; const fin = () => { if (!done) { done = true; res(); } }; try { window.FB.logout(fin); } catch (_) { fin(); } setTimeout(fin, 4000); });
-    S.auth = null; S.status = 'signed-out'; S.error = 'Now click "Continue with Facebook" and log in with the other Facebook account. Pages from your other accounts stay connected in this tab.';
+    S.auth = null; keepTokens(); S.status = 'signed-out'; S.error = 'Now click "Continue with Facebook" and log in with the other Facebook account. Pages from your other accounts stay connected in this tab.';
     emit();
   }
   function removeProfile(id) {
@@ -150,7 +179,7 @@
   /** Is this Page usable right now (token in this tab and not expired)? */
   function pageReady(p) { if (isDemo()) return true; if (!S.tokens[p.id]) return false; const exp = S.tokenExp[p.owner]; return !exp || exp > Date.now() + 60000; }
   async function logout() {
-    S.auth = null; S.tokens = {}; S.tokenExp = {}; keepTokens(); S.status = isDemo() ? 'demo' : (appId() ? 'signed-out' : 'no-app');
+    S.auth = null; S.tokens = {}; S.tokenExp = {}; try { localStorage.removeItem('dps.tokens'); sessionStorage.removeItem('dps.tokens'); } catch (_) {} S.status = isDemo() ? 'demo' : (appId() ? 'signed-out' : 'no-app');
     try { if (window.FB && !isDemo()) window.FB.logout(() => {}); } catch (_) {}
     emit();
   }
@@ -159,11 +188,13 @@
     if (isDemo()) return true;
     if (!appId()) return false;
     if (!force && S.auth && S.auth.expiresAt - Date.now() > 10 * 60 * 1000 && S.pages.some((p) => p.owner === S.auth.userId && S.tokens[p.id])) return true;
+    if (S.auth && S.auth.long && S.auth.expiresAt - Date.now() > 10 * 60 * 1000) { try { await syncAccounts(); return true; } catch (_) {} }
     try {
       await loadSdk();
-      const r = await status(true);
-      if (r.status !== 'connected') { S.status = 'signed-out'; emit(); return S.pages.some(pageReady); }
+      const r = await withTimeout(status(true), 8000, { status: 'unknown' });
+      if (r.status !== 'connected') { if (!S.pages.some(pageReady)) S.status = 'signed-out'; emit(); return S.pages.some(pageReady); }
       setAuth(r.authResponse); S.status = 'connected';
+      await upgradeToken();
       await syncAccounts();
       return true;
     } catch (e) { S.error = e.message; emit(); return false; }

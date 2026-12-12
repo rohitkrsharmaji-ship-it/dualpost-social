@@ -49,7 +49,7 @@
   };
 
   /* ---------- IndexedDB: files (Blob) + posts ---------- */
-  const DB_NAME = 'dualpost-social', DB_VER = 1;
+  const DB_NAME = 'dualpost-social', DB_VER = 2;
   let dbp = null;
   function open() {
     if (dbp) return dbp;
@@ -59,6 +59,8 @@
         const db = r.result;
         if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('posts')) db.createObjectStore('posts', { keyPath: 'id' });
+        // v2: My Songs live in their own store, so post clean-ups never touch them.
+        if (!db.objectStoreNames.contains('songs')) db.createObjectStore('songs', { keyPath: 'id' });
       };
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
