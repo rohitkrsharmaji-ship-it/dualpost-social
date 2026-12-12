@@ -1,0 +1,28 @@
+:root{--sans:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif}
+.x-title{padding-right:0!important}.m-win{margin-left:auto}.m-win button{height:44px}
+.x-main{position:relative}
+.m-av{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none;letter-spacing:.02em}
+.m-gtag{display:inline-flex;align-items:center;font:var(--type-tag);padding:2px 9px;border-radius:100px;border:1px solid;white-space:nowrap}
+.m-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.m-dot--green{background:#30d158;box-shadow:0 0 0 3px #30d15826}
+.m-dot--amber{background:#ffb02e;box-shadow:0 0 0 3px #ffb02e26}
+.m-sidesum{gap:4px!important}
+.m-ss{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px}
+.m-ss b{display:block;font:var(--type-caption);font-weight:600;color:#f5f5f7}
+.m-ss span:not(.x-badge-p):not(.m-dot){font:var(--type-caption);color:#a1a1a6}
+.m-ss--warn{background:#2e1c12;border:1px solid #5a3418}.m-ss--warn b{color:#ffb470}
+.m-ss .m-dot{margin:0 10px 0 10px}
+.m-cb{width:18px;height:18px;border-radius:5px;border:1.5px solid #ffffff40;display:inline-grid;place-items:center;flex:none;font-size:12px;font-weight:800;color:#fff;background:#0d0d13}
+.m-cb.on{background:#7c5cff;border-color:#7c5cff}
+.m-cb.part{background:#7c5cff;border-color:#7c5cff}
+.m-star{color:#5c5c66;font-size:16px}.m-star.on{color:#ffd43b}
+.m-search{position:relative}.m-search input{padding-left:36px!important}
+.m-search::before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-52%);color:#8e8e93;font-size:18px}
+.m-fchip{display:inline-flex;align-items:center;gap:7px;padding:0 12px;min-height:34px;border-radius:100px;border:1px solid var(--x-line);background:#1a1a22;color:#c7c7cc;font:var(--type-label);white-space:nowrap}
+.m-fchip.on{border-color:#7c5cff;background:#7c5cff26;color:#fff}
+.m-fchip em{font-style:normal;font:var(--type-caption);color:#a1a1a6;background:#ffffff12;border-radius:100px;padding:0 7px}
+.m-fchip.on em{color:#fff;background:#7c5cff66}
+.m-toggle{width:34px;height:20px;border-radius:100px;background:#ffffff1f;position:relative;flex:none;display:inline-block}
+.m-toggle::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.m-toggle.on{background:var(--x-grad);background-color:#5a47e8}.m-toggle.on::after{left:17px}
+.m-toggle.part{background:#7c5cff66}

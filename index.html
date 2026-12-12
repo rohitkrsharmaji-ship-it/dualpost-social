@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DualPost Social · Web</title>
+<meta name="description" content="Bulk post photos, Reels, carousels and Stories to Facebook Pages and Instagram. By Rohit Sharma.">
+<meta name="theme-color" content="#0e0e13">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="mock.css">
+<link rel="stylesheet" href="social.css">
+<link rel="stylesheet" href="screens-mock.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="x-app" id="app">
+  <header class="x-title b-top">
+    <span class="b-logo">DS</span><h1>DualPost Social · Web</h1><span class="x-ver">v1.0</span>
+    <span class="b-demo" id="demo-pill" hidden>Demo mode · nothing is posted</span>
+    <div class="b-right"><button class="b-meta off" id="meta-pill" type="button"><span class="m-dot m-dot--amber"></span>Connecting…</button><span class="b-user" id="user-av">DS</span></div>
+  </header>
+  <div id="ann"></div>
+  <div class="x-body">
+    <aside class="x-side">
+      <p class="x-side__cap">Publish</p>
+      <nav class="x-nav" id="nav"></nav>
+      <div class="x-accts m-sidesum" id="side-sum"></div>
+      <div class="x-side__credit">Developed by <b>Rohit Sharma</b><br><a href="privacy.html" target="_blank" style="color:inherit;opacity:.7;font-size:11px">Privacy</a> · <a href="data-deletion.html" target="_blank" style="color:inherit;opacity:.7;font-size:11px">Data deletion</a></div>
+    </aside>
+    <main class="x-main">
+      <section class="x-screen" id="s-bulk"></section>
+      <section class="x-screen" id="s-calendar"></section>
+      <section class="x-screen scroll" id="s-queue"></section>
+      <section class="x-screen scroll" id="s-accounts"></section>
+      <section class="x-screen scroll" id="s-hashtags"></section>
+      <section class="x-screen scroll" id="s-history"></section>
+      <section class="x-screen scroll" id="s-settings"></section>
+    </main>
+  </div>
+</div>
+<input type="file" id="bk-file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm,video/x-m4v,.mov,.m4v" hidden>
+<div id="drawer-root"></div>
+<div class="x-toasts" id="toasts" aria-live="polite"></div>
+<noscript><p style="padding:20px;color:#fff">DualPost Social needs JavaScript.</p></noscript>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="util.js"></script>
+<script src="meta.js"></script>
+<script src="demo.js"></script>
+<script src="admin.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script>
+<script src="ffmpeg.js"></script>
+<script src="music.js"></script>
+<script src="bulk.js"></script>
+<script src="views.js"></script>
+</body>
+</html>
